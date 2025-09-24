@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LinkFusion - صفحتك الشخصية</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- شريط التحكم العلوي -->
+    <div class="control-bar">
+        <button id="editModeBtn" class="control-btn">
+            <span class="icon">⚙️</span>
+            <span data-i18n="editor_mode">وضع التحرير</span>
+        </button>
+        <button id="previewModeBtn" class="control-btn active">
+            <span class="icon">👁️</span>
+            <span data-i18n="preview_mode">المعاينة</span>
+        </button>
+        <select id="langToggle" class="control-select">
+            <option value="en">EN</option>
+            <option value="ar">AR</option>
+        </select>
+    </div>
+
+    <!-- الحاوية الرئيسية -->
+    <div class="container">
+        <!-- قسم البروفايل -->
+        <section class="profile-section">
+            <div class="avatar-container">
+                <img id="avatarImage" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='45' fill='%23667eea'/%3E%3Ctext x='50' y='50' text-anchor='middle' dy='.3em' fill='white' font-size='40' font-family='Arial'%3E👤%3C/text%3E%3C/svg%3E" alt="Avatar">
+                <div class="avatar-edit-overlay">
+                    <label for="avatarUpload" class="upload-btn">
+                        📷 تغيير الصورة
+                    </label>
+                    <button id="deleteAvatarBtn" class="delete-avatar-btn">🗑️ حذف</button>
+                </div>
+                <input type="file" id="avatarUpload" accept="image/*" hidden>
+            </div>
+
+            <div class="profile-info">
+                <h1 id="profileName" class="profile-name">اسمك هنا</h1>
+                <input type="text" id="nameInput" class="profile-input hidden" data-i18n-placeholder="name_input_ph" placeholder="أدخل اسمك">
+                
+                <p id="profileBio" class="profile-bio">أضف نبذة عن نفسك...</p>
+                <textarea id="bioInput" class="profile-textarea hidden" data-i18n-placeholder="bio_input_ph" placeholder="اكتب نبذة عن نفسك..."></textarea>
+            </div>
+
+            <!-- روابط التواصل الاجتماعي -->
+            <div class="social-links">
+                <div id="socialLinksContainer"></div>
+                <button id="addSocialBtn" class="add-social-btn edit-only">
+                    ➕ <span data-i18n="add_social">إضافة رابط</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- قسم المنتجات -->
+        <section class="products-section">
+            <h2 class="section-title">
+                <span class="icon">🛍️</span>
+                <span data-i18n="products_section">المنتجات والخدمات</span>
+            </h2>
+            
+            <div id="productsGrid" class="products-grid"></div>
+            
+            <button id="addProductBtn" class="add-product-btn edit-only">
+                <span class="plus-icon">+</span>
+                <span data-i18n="add_product">إضافة منتج جديد</span>
+            </button>
+        </section>
+    </div>
+
+    <!-- نافذة إضافة/تعديل المنتج -->
+    <div id="productModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeProductModal">&times;</span>
+            <h3 id="modalTitle" data-i18n="add_product">إضافة منتج جديد</h3>
+            
+            <form id="productForm">
+                <input type="hidden" id="productId">
+                
+                <div class="form-group">
+                    <label for="productImage" data-i18n="product_image_label">صورة المنتج</label>
+                    <div class="image-upload-area">
+                        <img id="productImagePreview" class="image-preview" src="">
+                        <label for="productImageUpload" class="image-upload-label" id="imageUploadLabel">
+                            <span class="upload-icon">📸</span>
+                            <span>اختر صورة</span>
+                        </label>
+                        <input type="file" id="productImageUpload" accept="image/*" hidden>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productName" data-i18n="product_name_label">اسم المنتج</label>
+                    <input type="text" id="productName" required data-i18n-placeholder="product_name_ph" placeholder="مثال: قميص قطني">
+                </div>
+                
+                <div class="form-group">
+                    <label for="productDescription" data-i18n="product_desc_label">وصف المنتج</label>
+                    <textarea id="productDescription" rows="3" data-i18n-placeholder="product_desc_ph" placeholder="وصف مختصر للمنتج..."></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="productPrice" data-i18n="product_price_label">السعر</label>
+                    <input type="text" id="productPrice" data-i18n-placeholder="product_price_ph" placeholder="مثال: 50 ريال">
+                </div>
+                
+                <div class="form-group">
+                    <label for="productWhatsapp" data-i18n="product_whatsapp_label">رقم الواتساب للطلب</label>
+                    <input type="tel" id="productWhatsapp" data-i18n-placeholder="product_whatsapp_ph" placeholder="966501234567" dir="ltr">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="submit" id="saveProductBtn" class="save-btn" data-i18n="save_product">حفظ المنتج</button>
+                    <button type="button" id="cancelProductBtn" class="cancel-btn" data-i18n="cancel">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- نافذة إضافة رابط التواصل -->
+    <div id="socialModal" class="modal">
+        <div class="modal-content">
+            <span class="close-modal" id="closeSocialModal">&times;</span>
+            <h3 data-i18n="add_social_title">إضافة رابط تواصل</h3>
+            
+            <form id="socialForm">
+                <div class="form-group">
+                    <label for="socialPlatform" data-i18n="social_platform_label">المنصة</label>
+                    <select id="socialPlatform">
+                        <option value="whatsapp">واتساب</option>
+                        <option value="instagram">انستقرام</option>
+                        <option value="twitter">تويتر</option>
+                        <option value="facebook">فيسبوك</option>
+                        <option value="linkedin">لينكد إن</option>
+                        <option value="youtube">يوتيوب</option>
+                        <option value="tiktok">تيك توك</option>
+                        <option value="snapchat">سناب شات</option>
+                        <option value="telegram">تيليجرام</option>
+                        <option value="website">موقع ويب</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="socialUrl" data-i18n="social_url_label">الرابط</label>
+                    <input type="url" id="socialUrl" required data-i18n-placeholder="social_url_ph" placeholder="https://..." dir="ltr">
+                </div>
+                
+                <div class="modal-actions">
+                    <button type="submit" id="saveSocialBtn" class="save-btn" data-i18n="add">إضافة</button>
+                    <button type="button" id="cancelSocialBtn" class="cancel-btn" data-i18n="cancel">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
